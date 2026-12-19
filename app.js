@@ -13,11 +13,20 @@ function toast(msg, kind){
   toast._t = setTimeout(() => { $toast.hidden = true; }, 3200);
 }
 
+function arabize(root){
+  if(!root || !window.NodeFilter) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => { if(n.nodeValue && /[0-9]/.test(n.nodeValue)) n.nodeValue = ar(n.nodeValue); });
+}
+
 function closeModal(){ $modal.innerHTML = ''; }
 function openModal(title, bodyHtml){
   $modal.innerHTML = '<div class="modal-bg" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">' +
     '<div class="modal-h"><h3>' + esc(title) + '</h3><button class="modal-close" data-act="close-modal" aria-label="قفل">' + ic('x') + '</button></div>' +
     bodyHtml + '</div></div>';
+  arabize($modal);
   const first = $modal.querySelector('input:not([type=hidden]), select, textarea');
   if(first) setTimeout(() => first.focus(), 80);
 }
@@ -57,6 +66,7 @@ function render(){
     default: html = viewHome();
   }
   $app.innerHTML = html;
+  arabize($app);
   window.scrollTo(0, 0);
 }
 
@@ -282,7 +292,7 @@ function printStudent(id){
     '<div class="kv"><span class="k">ولي الأمر</span><b>' + esc(s.guardian_phone || '—') + '</b></div>' +
     '<div class="tw" style="margin-top:10px"><table><thead><tr><th>المادة</th><th>النظام</th><th>مستحق</th><th>مدفوع</th><th>باقي</th></tr></thead><tbody>' + rows + '</tbody>' +
     '<tfoot class="tfoot"><tr><td colspan="2">الإجمالي</td><td>' + money(t.dueMonth) + '</td><td>' + money(t.paidMonth) + '</td><td>' + money(t.remainingMonth) + '</td></tr></tfoot></table></div>' +
-    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / PDF</button></div>');
+    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / بي دي إف</button></div>');
 }
 
 function printTeacher(id){
@@ -295,7 +305,7 @@ function printTeacher(id){
     '<div class="kv"><span class="k">نصيبه (' + st.pct + '%)</span><b>' + money(st.share) + '</b></div>' +
     '<div class="kv"><span class="k">مدفوع</span><b>' + money(st.paid) + '</b></div>' +
     '<div class="total-row"><span>الباقي له</span><span>' + money(st.remaining) + '</span></div>' +
-    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / PDF</button></div>');
+    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / بي دي إف</button></div>');
 }
 
 /* ---------- start ---------- */
