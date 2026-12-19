@@ -54,7 +54,7 @@ function viewGroup(id){
       '<button class="btn btn-sm btn-ghost" data-act="edit-group" data-id="' + g.id + '">' + ic('edit') + '</button></div>' +
     '<div class="stats">' +
       '<div class="stat navy"><div class="lbl">إيراد الشهر</div><div class="val">' + shortMoney(gs.revenue) + '</div><div class="sub">ج.م</div></div>' +
-      '<div class="stat"><div class="lbl">نصيب المدرس</div><div class="val">' + shortMoney(gs.share) + '</div><div class="sub">' + (tea ? num(tea.share_percent) : 66.67) + '%</div></div>' +
+      '<div class="stat"><div class="lbl">نصيب المدرس</div><div class="val">' + shortMoney(gs.share) + '</div><div class="sub">' + (tea ? num(tea.share_percent) : 66.67) + '٪</div></div>' +
       '<div class="stat gold"><div class="lbl">نصيب السنتر</div><div class="val">' + shortMoney(gs.center) + '</div><div class="sub">ج.م</div></div>' +
       '<div class="stat"><div class="lbl">الطلبة</div><div class="val">' + enrs.length + '</div><div class="sub">' + (g.room ? esc(g.room) : 'من غير قاعة') + '</div></div>' +
     '</div>' +
@@ -105,7 +105,7 @@ function viewAttendance(groupId){
     '<div class="page-head"><button class="icon-btn" style="background:#EEF3FA;color:#0B1F3A;border-color:#DDE6F2" data-act="back">' + ic('back') + '</button>' +
       '<div class="grow"><h2>حضور الحصة</h2><div class="sub">' + esc(g.name) + ' · ' + esc(subjectName(g.subject_id)) + '</div></div></div>' +
     '<div class="card tight"><div class="grid2">' +
-      '<div class="field" style="margin:0"><label>تاريخ الحصة</label><input type="date" data-act="att-date" value="' + date + '"></div>' +
+      '<div class="field" style="margin:0"><label>تاريخ الحصة</label><input type="date" lang="ar-EG" data-act="att-date" value="' + date + '"></div>' +
       '<div class="field" style="margin:0"><label>الطلبة</label><input type="text" value="' + enrs.length + ' طالب" readonly></div>' +
     '</div></div>' +
     (enrs.length ? '<form data-form="attendance" data-group="' + g.id + '" data-date="' + date + '">' + rows +
@@ -175,7 +175,7 @@ function viewSalaries(){
     return '<div class="card tight" style="margin-bottom:10px">' +
       '<div class="card-h"><div class="av gold" style="width:34px;height:34px;font-size:12px">' + esc(initials(t.teacher.name)) + '</div>' +
         '<h3>' + esc(t.teacher.name) + '</h3><div class="grow"></div>' +
-        '<span class="pill info">' + t.pct + '%</span></div>' +
+        '<span class="pill info">' + t.pct + '٪</span></div>' +
       '<div class="kv"><span class="k">إيراد مجموعاته المحصّل</span><b>' + money(t.revenue) + '</b></div>' +
       '<div class="kv"><span class="k">نصيبه (' + t.pct + '%)</span><b>' + money(t.share) + '</b></div>' +
       '<div class="kv"><span class="k">مدفوع له</span><b style="color:#1E8E5A">' + money(t.paid) + '</b></div>' +
