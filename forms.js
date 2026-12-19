@@ -43,7 +43,7 @@ function openStudentForm(id){
       '</div>' +
       '<div class="field"><label>تليفون الطالب (اللي على المنصة)</label><input type="tel" name="student_phone" inputmode="tel" value="' + esc(s ? s.student_phone || '' : '') + '">' +
         '<div class="hint">بيتربط بيه درجات الامتحانات من المنصة أوتوماتيك.</div></div>' +
-      '<div class="field"><label>تاريخ الانضمام</label><input type="date" name="join_date" value="' + esc(s ? s.join_date : todayISO()) + '"></div>' +
+      '<div class="field"><label>تاريخ الانضمام</label><input type="date" lang="ar-EG" name="join_date" value="' + esc(s ? s.join_date : todayISO()) + '"></div>' +
       '<div class="field"><label>ملاحظات</label><textarea name="notes">' + esc(s ? s.notes || '' : '') + '</textarea></div>' +
       (s ? '' : '<div class="hint" style="margin-bottom:10px">الكود بيتولد تلقائي: ' + esc(nextStudentCode()) + '</div>') +
       '<button class="btn btn-gold btn-block" type="submit">' + (s ? 'حفظ' : 'إضافة الطالب') + '</button>' +
@@ -77,7 +77,7 @@ function openEnrollmentForm(enrId, studentId){
         '<div class="field"><label>سعر شهري (اختياري)</label><input type="number" step="0.5" name="monthly_price" value="' + (enr && enr.monthly_price != null ? enr.monthly_price : '') + '" placeholder="سعر الصف"></div>' +
         '<div class="field"><label>سعر الحصة (اختياري)</label><input type="number" step="0.5" name="session_price" value="' + (enr && enr.session_price != null ? enr.session_price : '') + '" placeholder="سعر المادة"></div>' +
       '</div>' +
-      '<div class="field"><label>تاريخ البداية</label><input type="date" name="started_on" value="' + esc(enr ? enr.started_on : todayISO()) + '"></div>' +
+      '<div class="field"><label>تاريخ البداية</label><input type="date" lang="ar-EG" name="started_on" value="' + esc(enr ? enr.started_on : todayISO()) + '"></div>' +
       '<button class="btn btn-gold btn-block" type="submit">حفظ</button>' +
     '</form>');
   const seg = document.getElementById('enr-mode');
@@ -138,8 +138,8 @@ function openPaymentForm(enrId, studentId){
         '</select></div>' +
       '</div>' +
       '<div class="grid2">' +
-        '<div class="field"><label>التاريخ</label><input type="date" name="paid_on" value="' + todayISO() + '"></div>' +
-        '<div class="field"><label>عن شهر</label><input type="month" name="covers_month" value="' + S.month + '"></div>' +
+        '<div class="field"><label>التاريخ</label><input type="date" lang="ar-EG" name="paid_on" value="' + todayISO() + '"></div>' +
+        '<div class="field"><label>عن شهر</label><input type="month" lang="ar-EG" name="covers_month" value="' + S.month + '"></div>' +
       '</div>' +
       '<div class="field"><label>ملاحظة</label><input type="text" name="note" placeholder="مثال: دفعة تحت الحساب"></div>' +
       '<div class="hint" style="margin-bottom:10px">رقم الإيصال: ' + esc(nextReceiptNo()) + '</div>' +
@@ -166,7 +166,7 @@ function addSessionQuick(enrId){
     '<form data-form="session">' +
       '<input type="hidden" name="enrollment_id" value="' + enrId + '">' +
       '<div class="hint" style="margin-bottom:10px">' + esc(subjectName(enr.subject_id)) + ' — ' + money(enrollPrice(enr)) + ' للحصة</div>' +
-      '<div class="field"><label>تاريخ الحصة</label><input type="date" name="session_date" value="' + todayISO() + '"></div>' +
+      '<div class="field"><label>تاريخ الحصة</label><input type="date" lang="ar-EG" name="session_date" value="' + todayISO() + '"></div>' +
       '<div class="field"><label>الحضور</label><select name="status">' +
         '<option value="present">حاضر</option><option value="absent">غايب</option><option value="late">متأخر</option></select></div>' +
       '<div class="field"><label>الواجب</label><select name="homework">' +
@@ -238,7 +238,7 @@ function openExpenseForm(id){
         EXP_CATS.map(c => '<option value="' + c.id + '"' + (e && e.category === c.id ? ' selected' : '') + '>' + c.label + '</option>').join('') +
       '</select></div>' +
       '<div class="field"><label>المبلغ *</label><input type="number" step="0.5" name="amount" required value="' + (e ? e.amount : '') + '"></div>' +
-      '<div class="field"><label>التاريخ</label><input type="date" name="spent_on" value="' + esc(e ? e.spent_on : todayISO()) + '"></div>' +
+      '<div class="field"><label>التاريخ</label><input type="date" lang="ar-EG" name="spent_on" value="' + esc(e ? e.spent_on : todayISO()) + '"></div>' +
       '<div class="field"><label>ملاحظة</label><input type="text" name="note" value="' + esc(e ? e.note || '' : '') + '"></div>' +
       '<div class="btn-row"><button class="btn btn-gold" type="submit">حفظ</button>' +
       (e ? '<button class="btn btn-danger" type="button" data-act="del-expense" data-id="' + e.id + '">حذف</button>' : '') +
@@ -257,8 +257,8 @@ function openSalaryForm(teacherId){
       '<div class="hint" style="margin-bottom:10px">' + esc(t ? t.name : '') + ' — نصيبه ' + money(st ? st.share : 0) + ' · مدفوع ' + money(st ? st.paid : 0) + '</div>' +
       '<div class="field"><label>المبلغ *</label><input type="number" step="0.5" name="amount" required value="' + def + '"></div>' +
       '<div class="grid2">' +
-        '<div class="field"><label>عن شهر</label><input type="month" name="month" value="' + S.month + '"></div>' +
-        '<div class="field"><label>تاريخ الدفع</label><input type="date" name="paid_on" value="' + todayISO() + '"></div>' +
+        '<div class="field"><label>عن شهر</label><input type="month" lang="ar-EG" name="month" value="' + S.month + '"></div>' +
+        '<div class="field"><label>تاريخ الدفع</label><input type="date" lang="ar-EG" name="paid_on" value="' + todayISO() + '"></div>' +
       '</div>' +
       '<div class="field"><label>ملاحظة</label><input type="text" name="note"></div>' +
       '<button class="btn btn-gold btn-block" type="submit">تسجيل</button>' +
@@ -495,7 +495,7 @@ function openExamForm(studentId){
         '<div class="field"><label>الدرجة</label><input type="number" step="0.5" name="score"></div>' +
         '<div class="field"><label>من</label><input type="number" step="0.5" name="total" value="10"></div>' +
       '</div>' +
-      '<div class="field"><label>التاريخ</label><input type="date" name="taken_at" value="' + todayISO() + '"></div>' +
+      '<div class="field"><label>التاريخ</label><input type="date" lang="ar-EG" name="taken_at" value="' + todayISO() + '"></div>' +
       '<button class="btn btn-gold btn-block" type="submit">حفظ</button>' +
     '</form>');
 }
@@ -542,7 +542,7 @@ function parentReportText(studentId){
   lines.push('الحساب: مستحق ' + shortMoney(t.dueMonth) + ' · مدفوع ' + shortMoney(t.paidMonth) + ' · باقي ' + shortMoney(t.remainingMonth));
   if(arr > 0.5) lines.push('متأخرات: ' + shortMoney(arr) + ' ج.م');
   lines.push('— ' + CFG.centerName);
-  return lines.join('\n');
+  return ar(lines.join('\n'));
 }
 
 function openParentReport(studentId){
@@ -564,7 +564,7 @@ function openParentReport(studentId){
     '<div class="tw" style="margin-top:10px"><table><thead><tr><th>المادة</th><th>النظام</th><th>مستحق</th><th>مدفوع</th><th>باقي</th></tr></thead><tbody>' + rows + '</tbody>' +
     '<tfoot class="tfoot"><tr><td colspan="2">الإجمالي</td><td>' + money(t.dueMonth) + '</td><td>' + money(t.paidMonth) + '</td><td>' + money(t.remainingMonth) + '</td></tr></tfoot></table></div>' +
     (arr > 0.5 ? '<div class="kv"><span class="k">إجمالي المتأخرات</span><b style="color:#C0392B">' + money(arr) + '</b></div>' : '') +
-    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / PDF</button>' +
+    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / بي دي إف</button>' +
     '<button class="btn btn-ghost" data-act="wa-share" data-id="' + studentId + '">واتساب</button></div>');
 }
 
