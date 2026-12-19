@@ -219,3 +219,6 @@ td.num,th.num{font-variant-numeric:tabular-nums}
   th{background:#eee!important}
 }
 .print-head{display:none}
+
+/* ensure desktop sidebar shows (declared after the base .side-nav rule) */
+@media(min-width:900px){ .side-nav{display:flex} }
