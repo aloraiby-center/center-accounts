@@ -41,6 +41,8 @@ function openStudentForm(id){
         '<div class="field"><label>اسم ولي الأمر</label><input type="text" name="guardian_name" value="' + esc(s ? s.guardian_name || '' : '') + '"></div>' +
         '<div class="field"><label>تليفون ولي الأمر</label><input type="tel" name="guardian_phone" inputmode="tel" value="' + esc(s ? s.guardian_phone || '' : '') + '"></div>' +
       '</div>' +
+      '<div class="field"><label>تليفون الطالب (اللي على المنصة)</label><input type="tel" name="student_phone" inputmode="tel" value="' + esc(s ? s.student_phone || '' : '') + '">' +
+        '<div class="hint">بيتربط بيه درجات الامتحانات من المنصة أوتوماتيك.</div></div>' +
       '<div class="field"><label>تاريخ الانضمام</label><input type="date" name="join_date" value="' + esc(s ? s.join_date : todayISO()) + '"></div>' +
       '<div class="field"><label>ملاحظات</label><textarea name="notes">' + esc(s ? s.notes || '' : '') + '</textarea></div>' +
       (s ? '' : '<div class="hint" style="margin-bottom:10px">الكود بيتولد تلقائي: ' + esc(nextStudentCode()) + '</div>') +
@@ -159,11 +161,17 @@ window.onPayStudent = function(sel){
 function addSessionQuick(enrId){
   const enr = byId('enrollments', enrId);
   if(!enr) return;
+  const rmax = ratingMax();
   openModal('تسجيل حصة',
     '<form data-form="session">' +
       '<input type="hidden" name="enrollment_id" value="' + enrId + '">' +
       '<div class="hint" style="margin-bottom:10px">' + esc(subjectName(enr.subject_id)) + ' — ' + money(enrollPrice(enr)) + ' للحصة</div>' +
       '<div class="field"><label>تاريخ الحصة</label><input type="date" name="session_date" value="' + todayISO() + '"></div>' +
+      '<div class="field"><label>الحضور</label><select name="status">' +
+        '<option value="present">حاضر</option><option value="absent">غايب</option><option value="late">متأخر</option></select></div>' +
+      '<div class="field"><label>الواجب</label><select name="homework">' +
+        '<option value="done">تم</option><option value="partial">جزء</option><option value="none">لأ</option><option value="none_assigned">مفيش واجب</option></select></div>' +
+      '<div class="field"><label>التقييم من ' + rmax + '</label><input type="number" name="rating" min="0" max="' + rmax + '" step="0.5" placeholder="—"></div>' +
       '<div class="field"><label>ملاحظة</label><input type="text" name="note"></div>' +
       '<button class="btn btn-gold btn-block" type="submit">تسجيل</button>' +
     '</form>');
@@ -301,6 +309,7 @@ async function handleForm(kind, form){
       const row = {
         name: v('name'), grade_id: n('grade_id') || null,
         guardian_name: v('guardian_name') || null, guardian_phone: v('guardian_phone') || null,
+        student_phone: v('student_phone') || null,
         join_date: v('join_date') || todayISO(), notes: v('notes') || null
       };
       if(id){ await update('students', id, row); }
@@ -337,9 +346,45 @@ async function handleForm(kind, form){
       await insert('sessions', {
         enrollment_id: n('enrollment_id'),
         session_date: v('session_date') || todayISO(),
+        status: v('status') || 'present',
+        homework: v('homework') || 'none_assigned',
+        rating: v('rating') === '' ? null : n('rating'),
         note: v('note') || null
       });
       closeModal(); render(); toast('الحصة اتسجلت', 'ok');
+    }
+    else if(kind === 'attendance'){
+      const date = form.getAttribute('data-date');
+      const cards = [...form.querySelectorAll('[data-enr]')];
+      let saved = 0;
+      for(const c of cards){
+        const enrId = c.getAttribute('data-enr');
+        const on = c.querySelector('[data-seg] button.on');
+        const ratingRaw = c.querySelector('[data-rating]').value;
+        const row = {
+          enrollment_id: Number(enrId),
+          session_date: date,
+          status: on ? on.getAttribute('data-st') : 'present',
+          homework: c.querySelector('[data-hw]').value,
+          rating: ratingRaw === '' ? null : Number(ratingRaw),
+          note: (c.querySelector('[data-note]').value || '').trim() || null
+        };
+        const existing = sessionsOf(enrId).find(x => x.session_date === date);
+        if(existing){ await update('sessions', existing.id, row); } else { await insert('sessions', row); }
+        saved++;
+      }
+      render(); toast('اتحفظ حضور ' + saved + ' طالب', 'ok');
+    }
+    else if(kind === 'exam'){
+      await insert('exams', {
+        student_id: n('student_id'),
+        exam_title: v('exam_title') || 'امتحان',
+        score: v('score') === '' ? null : n('score'),
+        total: v('total') === '' ? null : n('total'),
+        taken_at: (v('taken_at') || todayISO()) + 'T12:00:00',
+        source: 'manual'
+      });
+      closeModal(); render(); toast('الدرجة اتسجلت', 'ok');
     }
     else if(kind === 'group'){
       const id = v('id');
@@ -377,7 +422,7 @@ async function handleForm(kind, form){
       closeModal(); render(); toast('اتسجل الدفع', 'ok');
     }
     else if(kind === 'settings'){
-      const row = { center_name: v('center_name'), due_day: n('due_day') || 5, late_day: n('late_day') || 10, updated_at: new Date().toISOString() };
+      const row = { center_name: v('center_name'), due_day: n('due_day') || 5, late_day: n('late_day') || 10, rating_max: n('rating_max') || 10, updated_at: new Date().toISOString() };
       await rest('acc_settings?id=eq.1', { method: 'PATCH', body: row, prefer: 'return=representation' });
       await loadAll(); render(); toast('اتحفظ', 'ok');
     }
@@ -436,3 +481,100 @@ document.addEventListener('submit', function(ev){
   ev.preventDefault();
   handleForm('password', f);
 });
+
+
+/* ---------- exam grade (manual) ---------- */
+function openExamForm(studentId){
+  const st = byId('students', studentId);
+  openModal('درجة امتحان',
+    '<form data-form="exam">' +
+      '<input type="hidden" name="student_id" value="' + studentId + '">' +
+      '<div class="hint" style="margin-bottom:10px">' + esc(st ? st.name : '') + '</div>' +
+      '<div class="field"><label>اسم الامتحان *</label><input type="text" name="exam_title" required placeholder="مثال: امتحان الدرس الأول"></div>' +
+      '<div class="grid2">' +
+        '<div class="field"><label>الدرجة</label><input type="number" step="0.5" name="score"></div>' +
+        '<div class="field"><label>من</label><input type="number" step="0.5" name="total" value="10"></div>' +
+      '</div>' +
+      '<div class="field"><label>التاريخ</label><input type="date" name="taken_at" value="' + todayISO() + '"></div>' +
+      '<button class="btn btn-gold btn-block" type="submit">حفظ</button>' +
+    '</form>');
+}
+
+/* ---------- attendance sheet segment buttons ---------- */
+document.addEventListener('click', function(ev){
+  const b = ev.target.closest('[data-seg] button[data-st]');
+  if(!b) return;
+  const seg = b.closest('[data-seg]');
+  [...seg.querySelectorAll('button')].forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* ---------- sync exam grades from the platform ---------- */
+async function syncExams(){
+  toast('بجيب درجات المنصة…');
+  try{
+    const res = await rest('rpc/acc_sync_exams', { method: 'POST', body: {} });
+    const rows = await rest('acc_exam_results?select=*&limit=5000');
+    S.data.exams = rows || [];
+    cacheData();
+    render();
+    const r = res || {};
+    toast('تمت المزامنة — ' + (r.synced || 0) + ' درجة، اتربط ' + (r.matched || 0) + ' بطالب', 'ok');
+  }catch(e){
+    toast(e.message || 'فشلت المزامنة', 'err');
+  }
+}
+
+/* ---------- parent report + whatsapp ---------- */
+function parentReportText(studentId){
+  const s = byId('students', studentId);
+  const t = studentTotals(studentId, S.month);
+  const att = attendanceStats(studentId);
+  const exams = examResultsOf(studentId).slice(0, 5);
+  const arr = studentArrears(studentId);
+  const lines = [];
+  lines.push('تقرير الطالب: ' + s.name + ' — ' + gradeName(s.grade_id));
+  lines.push('الشهر: ' + monthLabel(S.month));
+  lines.push('الحضور: ' + att.present + ' حاضر · ' + att.absent + ' غايب · ' + att.late + ' متأخر' +
+    (att.commitment == null ? '' : ' (التزام ' + att.commitment + '%)'));
+  lines.push('متوسط التقييم: ' + (att.avgRating == null ? '—' : att.avgRating + ' من ' + ratingMax()));
+  lines.push('الواجبات: ' + att.hwDone + ' تم · ' + att.hwPartial + ' جزئي · ' + att.hwMissed + ' متأخر');
+  if(exams.length) lines.push('آخر الدرجات: ' + exams.map(x => (x.exam_title || 'امتحان') + ' ' + num(x.score) + '/' + num(x.total)).join('، '));
+  lines.push('الحساب: مستحق ' + shortMoney(t.dueMonth) + ' · مدفوع ' + shortMoney(t.paidMonth) + ' · باقي ' + shortMoney(t.remainingMonth));
+  if(arr > 0.5) lines.push('متأخرات: ' + shortMoney(arr) + ' ج.م');
+  lines.push('— ' + CFG.centerName);
+  return lines.join('\n');
+}
+
+function openParentReport(studentId){
+  const s = byId('students', studentId);
+  const t = studentTotals(studentId, S.month);
+  const att = attendanceStats(studentId);
+  const exams = examResultsOf(studentId);
+  const arr = studentArrears(studentId);
+  const rows = t.rows.map(r => '<tr><td>' + esc(subjectName(r.enr.subject_id)) + '</td><td>' + (r.enr.mode === 'session' ? 'بالحصة' : 'شهري') + '</td><td>' + money(r.dueMonth) + '</td><td>' + money(r.paidMonth) + '</td><td>' + money(r.remainingMonth) + '</td></tr>').join('');
+  const exRows = exams.slice(0, 8).map(x => '<tr><td>' + esc(x.exam_title || '') + '</td><td>' + num(x.score) + ' / ' + num(x.total) + '</td><td>' + esc((x.taken_at || '').slice(0,10)) + '</td></tr>').join('');
+  openModal('تقرير ولي الأمر', '<div class="print-head" style="display:block"><h1>' + esc(CFG.centerName) + '</h1><p>تقرير طالب — ' + esc(monthLabel(S.month)) + '</p></div>' +
+    '<div class="kv"><span class="k">الطالب</span><b>' + esc(s.name) + '</b></div>' +
+    '<div class="kv"><span class="k">الصف</span><b>' + esc(gradeName(s.grade_id)) + '</b></div>' +
+    '<div class="kv"><span class="k">الكود</span><b>' + esc(s.code) + '</b></div>' +
+    '<div class="kv"><span class="k">الحضور</span><b>' + att.present + ' حاضر · ' + att.absent + ' غايب · ' + att.late + ' متأخر' + (att.commitment == null ? '' : ' (' + att.commitment + '%)') + '</b></div>' +
+    '<div class="kv"><span class="k">متوسط التقييم</span><b>' + (att.avgRating == null ? '—' : att.avgRating + ' / ' + ratingMax()) + '</b></div>' +
+    '<div class="kv"><span class="k">الواجبات</span><b>تم ' + att.hwDone + ' · جزئي ' + att.hwPartial + ' · متأخر ' + att.hwMissed + '</b></div>' +
+    (exRows ? '<div class="tw" style="margin-top:10px"><table><thead><tr><th>الامتحان</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>' + exRows + '</tbody></table></div>' : '') +
+    '<div class="tw" style="margin-top:10px"><table><thead><tr><th>المادة</th><th>النظام</th><th>مستحق</th><th>مدفوع</th><th>باقي</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot class="tfoot"><tr><td colspan="2">الإجمالي</td><td>' + money(t.dueMonth) + '</td><td>' + money(t.paidMonth) + '</td><td>' + money(t.remainingMonth) + '</td></tr></tfoot></table></div>' +
+    (arr > 0.5 ? '<div class="kv"><span class="k">إجمالي المتأخرات</span><b style="color:#C0392B">' + money(arr) + '</b></div>' : '') +
+    '<div class="btn-row no-print" style="margin-top:12px"><button class="btn btn-gold" onclick="window.print()">' + ic('print') + ' طباعة / PDF</button>' +
+    '<button class="btn btn-ghost" data-act="wa-share" data-id="' + studentId + '">واتساب</button></div>');
+}
+
+function shareWhatsapp(studentId){
+  const s = byId('students', studentId);
+  if(!s) return;
+  const phone = String(s.guardian_phone || s.student_phone || '').replace(/\D/g, '');
+  if(!phone){ toast('مفيش رقم لولي الأمر', 'err'); return; }
+  const intl = phone.startsWith('0') ? '20' + phone.slice(1) : phone;
+  const text = parentReportText(studentId);
+  const url = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
+  window.open(url, '_blank');
+}
