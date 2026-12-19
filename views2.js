@@ -27,8 +27,7 @@ function viewGroups(){
   return shell('groups', '' +
     '<div class="page-head"><div class="grow"><h2>المجموعات</h2><div class="sub">' + gs.length + ' مجموعة · ' + monthLabel(S.month) + '</div></div>' +
       '<button class="btn btn-gold btn-sm" data-act="new-group">' + ic('plus') + ' مجموعة</button></div>' +
-    (html || '<div class="card"><div class="empty">' + ic('layers') + '<div>لسه مفيش مجموعات. ابدأ بضيف مادة من الإعدادات وبعدين مجموعة.</div></div></div>'),
-    { fab: '<button class="fab" data-act="new-group" aria-label="مجموعة جديدة">' + ic('plus') + '</button>' }
+    (html || '<div class="card"><div class="empty">' + ic('layers') + '<div>لسه مفيش مجموعات. ابدأ بضيف مادة من الإعدادات وبعدين مجموعة.</div></div></div>')
   );
 }
 
@@ -165,8 +164,7 @@ function viewMoney(){
           '<button class="btn btn-sm btn-ghost" data-act="open-reports">' + ic('chart') + ' التقارير</button>' +
         '</div>' +
       '</div>' +
-    '</div>',
-    { fab: '<button class="fab" data-act="new-expense" aria-label="مصروف جديد">' + ic('plus') + '</button>' }
+    '</div>'
   );
 }
 
