@@ -128,9 +128,7 @@ function viewHome(){
     '<div class="card"><div class="card-h"><h3>متأخرات بالاسم</h3><div class="grow"></div>' +
       '<button class="btn btn-sm btn-ghost" data-act="open-reports">الكل</button></div>' +
       (overdueRows ? '<div class="list">' + overdueRows + '</div>' : '<div class="empty">' + ic('check') + '<div>مفيش متأخرات — تمام</div></div>') +
-    '</div>',
-
-    { fab: '<button class="fab" data-act="new-payment" aria-label="تسجيل دفعة">' + ic('plus') + '</button>' }
+    '</div>'
   );
 }
 
