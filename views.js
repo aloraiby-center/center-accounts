@@ -173,8 +173,7 @@ function viewStudents(){
       '<input type="text" placeholder="ابحث بالاسم أو الرقم أو الكود" value="' + esc(S.q || '') + '" data-act="search-students">' +
       '<select data-act="filter-grade"><option value="">كل الصفوف</option>' + grades + '</select>' +
     '</div></div>' +
-    '<div class="card">' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">' + ic('users') + '<div>مفيش طلبة بالبحث ده</div></div>') + '</div>',
-    { fab: '<button class="fab" data-act="new-student" aria-label="طالب جديد">' + ic('plus') + '</button>' }
+    '<div class="card">' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">' + ic('users') + '<div>مفيش طلبة بالبحث ده</div></div>') + '</div>'
   );
 }
 
