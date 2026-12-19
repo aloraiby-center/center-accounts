@@ -1,4 +1,4 @@
-const CACHE = 'acc-v6';
+const CACHE = 'acc-v9';
 const ASSETS = [
   './', './index.html', './styles.css', './config.js', './core.js',
   './views.js', './views2.js', './views3.js', './forms.js', './app.js',
