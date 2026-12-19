@@ -105,7 +105,7 @@ function viewAttendance(groupId){
     '<div class="page-head"><button class="icon-btn" style="background:#EEF3FA;color:#0B1F3A;border-color:#DDE6F2" data-act="back">' + ic('back') + '</button>' +
       '<div class="grow"><h2>حضور الحصة</h2><div class="sub">' + esc(g.name) + ' · ' + esc(subjectName(g.subject_id)) + '</div></div></div>' +
     '<div class="card tight"><div class="grid2">' +
-      '<div class="field" style="margin:0"><label>تاريخ الحصة</label><input type="date" lang="ar-EG" data-act="att-date" value="' + date + '"></div>' +
+      '<div class="field" style="margin:0"><label>تاريخ الحصة</label><label class="datewrap"><span class="date-text">' + esc(arDateText(date)) + '</span><input class="date-input" type="date" data-act="att-date" value="' + date + '"></label></div>' +
       '<div class="field" style="margin:0"><label>الطلبة</label><input type="text" value="' + enrs.length + ' طالب" readonly></div>' +
     '</div></div>' +
     (enrs.length ? '<form data-form="attendance" data-group="' + g.id + '" data-date="' + date + '">' + rows +
