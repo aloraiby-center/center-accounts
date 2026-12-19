@@ -14,6 +14,7 @@ const TABLES = {
   sessions: 'acc_sessions',
   expenses: 'acc_expenses',
   salaries: 'acc_salary_payments',
+  exams: 'acc_exam_results',
   settings: 'acc_settings'
 };
 
@@ -262,6 +263,44 @@ function paymentsOf(enrId){
 function sessionsOf(enrId){
   return (S.data.sessions || []).filter(s => String(s.enrollment_id) === String(enrId));
 }
+function billableSessions(enrId){
+  return sessionsOf(enrId).filter(s => s.status !== 'absent');
+}
+function ratingMax(){
+  const st = (S.data.settings && S.data.settings[0]) || {};
+  return num(st.rating_max) || 10;
+}
+function examResultsOf(studentId){
+  return (S.data.exams || []).filter(e => String(e.student_id) === String(studentId))
+    .sort((a,b) => String(b.taken_at || '').localeCompare(String(a.taken_at || '')));
+}
+
+/* attendance / homework / rating summary for one student */
+function attendanceStats(studentId){
+  const enrs = (S.data.enrollments || []).filter(e => String(e.student_id) === String(studentId) && e.active !== false);
+  let present = 0, absent = 0, late = 0, ratings = [], hwMissed = 0, hwPartial = 0, hwDone = 0;
+  enrs.forEach(e => {
+    sessionsOf(e.id).forEach(s => {
+      if(s.status === 'absent') absent++;
+      else if(s.status === 'late') late++;
+      else present++;
+      if(s.rating != null && s.rating !== '') ratings.push(num(s.rating));
+      if(s.homework === 'none') hwMissed++;
+      else if(s.homework === 'partial') hwPartial++;
+      else if(s.homework === 'done') hwDone++;
+    });
+  });
+  const total = present + absent + late;
+  const attended = present + late;
+  return {
+    total: total, present: present, absent: absent, late: late,
+    attended: attended,
+    commitment: total ? Math.round((attended / total) * 100) : null,
+    avgRating: ratings.length ? Math.round((sum(ratings) / ratings.length) * 10) / 10 : null,
+    ratingsCount: ratings.length,
+    hwMissed: hwMissed, hwPartial: hwPartial, hwDone: hwDone
+  };
+}
 
 /* months of a monthly enrollment from start to `upto` (inclusive) */
 function monthlyMonths(enr, upto){
@@ -276,9 +315,9 @@ function enrollmentAccount(enr, uptoMonth){
   const paidAll = sum(pays.map(p => p.amount));
   let dueAll = 0, dueMonth = 0, paidMonth = 0, sessionsCount = 0, remainingMonth = 0;
   if(enr.mode === 'session'){
-    sessionsCount = sessionsOf(enr.id).length;
+    sessionsCount = billableSessions(enr.id).length;
     dueAll = sessionsCount * price;
-    const mSessions = sessionsOf(enr.id).filter(s => (s.session_date || '').slice(0,7) === uptoMonth).length;
+    const mSessions = billableSessions(enr.id).filter(s => (s.session_date || '').slice(0,7) === uptoMonth).length;
     dueMonth = mSessions * price;
     paidMonth = sum(pays.filter(p => payMonth(p) === uptoMonth).map(p => p.amount));
     remainingMonth = dueMonth - paidMonth;
