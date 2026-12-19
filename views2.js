@@ -63,8 +63,55 @@ function viewGroup(id){
       '<div class="kv"><span class="k">السعر الشهري للمادة</span><b>' + (sub ? money(sub.monthly_price) : '—') + '</b></div>' +
       '<div class="kv"><span class="k">سعر الحصة</span><b>' + (sub ? money(sub.session_price) : '—') + '</b></div>' +
     '</div>' +
+    '<div class="btn-row" style="margin-bottom:12px">' +
+      '<a class="btn btn-gold" href="#/att/' + g.id + '">' + ic('check') + ' حضور الحصة والواجب</a>' +
+    '</div>' +
     '<div class="card"><div class="card-h"><h3>طلبة المجموعة</h3></div>' +
       (rows || '<div class="empty">مفيش طلبة في المجموعة</div>') + '</div>'
+  );
+}
+
+/* ---------------- attendance sheet for a group ---------------- */
+function viewAttendance(groupId){
+  const g = byId('groups', groupId);
+  if(!g) return shell('groups', '<div class="empty">المجموعة مش موجودة</div>');
+  const date = S.attDate || todayISO();
+  const rmax = ratingMax();
+  const enrs = (S.data.enrollments || []).filter(e => String(e.group_id) === String(groupId) && e.active !== false);
+  const rows = enrs.map(e => {
+    const st = byId('students', e.student_id);
+    const existing = sessionsOf(e.id).find(x => x.session_date === date) || {};
+    const status = existing.status || 'present';
+    const hw = existing.homework || 'none_assigned';
+    const rating = existing.rating != null ? existing.rating : '';
+    const seg = [['present','حاضر'],['absent','غايب'],['late','متأخر']].map(([k,lab]) =>
+      '<button type="button" class="' + (status === k ? 'on' : '') + '" data-st="' + k + '">' + lab + '</button>').join('');
+    return '<div class="card tight" data-enr="' + e.id + '" style="margin-bottom:10px">' +
+      '<div class="card-h" style="margin-bottom:6px"><div class="av" style="width:32px;height:32px;font-size:11px">' + esc(initials(st ? st.name : '؟')) + '</div>' +
+        '<h3 style="font-size:13.5px">' + esc(st ? st.name : '—') + '</h3></div>' +
+      '<div class="seg" data-seg style="margin-bottom:8px">' + seg + '</div>' +
+      '<div class="grid2">' +
+        '<div class="field" style="margin-bottom:0"><label>الواجب</label><select data-hw>' +
+          [['done','تم'],['partial','جزء'],['none','لأ'],['none_assigned','مفيش واجب']].map(([k,lab]) =>
+            '<option value="' + k + '"' + (hw === k ? ' selected' : '') + '>' + lab + '</option>').join('') +
+        '</select></div>' +
+        '<div class="field" style="margin-bottom:0"><label>التقييم من ' + rmax + '</label>' +
+          '<input type="number" min="0" max="' + rmax + '" step="0.5" data-rating value="' + esc(rating) + '" placeholder="—"></div>' +
+      '</div>' +
+      '<div class="field" style="margin:8px 0 0"><input type="text" data-note placeholder="ملاحظة قصيرة" value="' + esc(existing.note || '') + '"></div>' +
+    '</div>';
+  }).join('');
+
+  return shell('groups', '' +
+    '<div class="page-head"><button class="icon-btn" style="background:#EEF3FA;color:#0B1F3A;border-color:#DDE6F2" data-act="back">' + ic('back') + '</button>' +
+      '<div class="grow"><h2>حضور الحصة</h2><div class="sub">' + esc(g.name) + ' · ' + esc(subjectName(g.subject_id)) + '</div></div></div>' +
+    '<div class="card tight"><div class="grid2">' +
+      '<div class="field" style="margin:0"><label>تاريخ الحصة</label><input type="date" data-act="att-date" value="' + date + '"></div>' +
+      '<div class="field" style="margin:0"><label>الطلبة</label><input type="text" value="' + enrs.length + ' طالب" readonly></div>' +
+    '</div></div>' +
+    (enrs.length ? '<form data-form="attendance" data-group="' + g.id + '" data-date="' + date + '">' + rows +
+      '<button class="btn btn-gold btn-block" type="submit">حفظ الحضور</button></form>'
+      : '<div class="card"><div class="empty">مفيش طلبة في المجموعة</div></div>')
   );
 }
 
