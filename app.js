@@ -48,6 +48,7 @@ function render(){
     case 'student': html = viewStudent(param); break;
     case 'groups': html = viewGroups(); break;
     case 'group': html = viewGroup(param); break;
+    case 'att': html = viewAttendance(param); break;
     case 'money': html = viewMoney(); break;
     case 'salaries': html = viewSalaries(); break;
     case 'reports': html = viewReports(); break;
@@ -137,6 +138,10 @@ document.addEventListener('click', async function(ev){
   if(act === 'del-student'){ delStudent(id); return; }
   if(act === 'del-payment'){ delPayment(id); return; }
   if(act === 'del-expense'){ delExpense(id); return; }
+  if(act === 'sync-exams'){ syncExams(); return; }
+  if(act === 'add-exam'){ openExamForm(id); return; }
+  if(act === 'parent-report'){ openParentReport(id); return; }
+  if(act === 'wa-share'){ shareWhatsapp(id); return; }
   if(act === 'print'){ window.print(); return; }
   if(act === 'export'){ exportReport(id); return; }
   if(act === 'backup'){ backup(); return; }
@@ -156,6 +161,10 @@ document.addEventListener('change', function(ev){
   }
   if(act === 'filter-grade'){
     S.gradeFilter = el.value;
+    render();
+  }
+  if(act === 'att-date'){
+    S.attDate = el.value;
     render();
   }
 });
