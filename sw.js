@@ -1,4 +1,4 @@
-const CACHE = 'acc-v5';
+const CACHE = 'acc-v6';
 const ASSETS = [
   './', './index.html', './styles.css', './config.js', './core.js',
   './views.js', './views2.js', './views3.js', './forms.js', './app.js',
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(r => {
+    const net = fetch(req, {cache: 'no-cache'}).then(r => {
       const copy = r.clone();
       caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
       return r;
