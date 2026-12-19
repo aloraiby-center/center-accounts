@@ -136,6 +136,7 @@ function viewSettings(){
           '<div class="field"><label>يوم الاستحقاق</label><input type="number" name="due_day" min="1" max="28" value="' + (settings.due_day || 5) + '"></div>' +
           '<div class="field"><label>يوم التأخر</label><input type="number" name="late_day" min="1" max="28" value="' + (settings.late_day || 10) + '"></div>' +
         '</div>' +
+        '<div class="field"><label>أقصى درجة تقييم للحصة</label><input type="number" name="rating_max" min="1" max="100" value="' + (settings.rating_max || 10) + '"></div>' +
         '<button class="btn btn-navy btn-sm" type="submit">حفظ</button>' +
       '</form></div>' +
 
@@ -147,6 +148,9 @@ function viewSettings(){
       '<button class="btn btn-sm btn-ghost" data-act="new-teacher">' + ic('plus') + ' مدرس</button></div>' +
       (teachers || '<div class="empty">ضيف مدرسين</div>') + '</div>' +
 
+    '<div class="card"><div class="card-h"><h3>درجات المنصة</h3></div>' +
+      '<div class="small muted" style="margin-bottom:10px">درجات الامتحانات الإلكترونية بتتجاب من منصة السنتر وبتظهر في ملف كل طالب. المزامنة بتشتغل في الخلفية من غير ما حد يدخل بيانات تاني.</div>' +
+      '<button class="btn btn-navy btn-sm" data-act="sync-exams">' + ic('down') + ' مزامنة درجات المنصة</button></div>' +
     '<div class="card"><div class="card-h"><h3>النسخ الاحتياطي</h3></div>' +
       '<div class="small muted" style="margin-bottom:10px">نسخة كاملة من كل البيانات (طلبة، مدفوعات، مصروفات...).</div>' +
       '<div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="backup">' + ic('down') + ' تنزيل نسخة</button>' +
