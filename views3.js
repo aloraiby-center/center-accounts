@@ -88,7 +88,7 @@ function reportBody(key, param){
   if(key === 'teachers'){
     const ts = teacherStatement(S.month);
     return '<div class="card"><div class="tw"><table><thead><tr><th>المدرس</th><th class="num">إيراد</th><th class="num">النسبة</th><th class="num">نصيبه</th><th class="num">مدفوع</th><th class="num">الباقي</th></tr></thead><tbody>' +
-      ts.map(t => '<tr><td>' + esc(t.teacher.name) + '</td><td class="num">' + money(t.revenue) + '</td><td class="num">' + t.pct + '%</td><td class="num">' + money(t.share) + '</td><td class="num">' + money(t.paid) + '</td><td class="num">' + money(t.remaining) + '</td></tr>').join('') +
+      ts.map(t => '<tr><td>' + esc(t.teacher.name) + '</td><td class="num">' + money(t.revenue) + '</td><td class="num">' + t.pct + '٪</td><td class="num">' + money(t.share) + '</td><td class="num">' + money(t.paid) + '</td><td class="num">' + money(t.remaining) + '</td></tr>').join('') +
       '</tbody></table></div></div>';
   }
   return '<div class="empty">تقرير غير معروف</div>';
@@ -100,7 +100,7 @@ function viewReport(key){
     '<div class="page-head"><button class="icon-btn" style="background:#EEF3FA;color:#0B1F3A;border-color:#DDE6F2" data-act="back">' + ic('back') + '</button>' +
       '<div class="grow"><h2>' + meta.title + '</h2><div class="sub">' + monthLabel(S.month) + '</div></div></div>' +
     '<div class="btn-row no-print" style="margin-bottom:12px">' +
-      '<button class="btn btn-ghost btn-sm" data-act="print">' + ic('print') + ' طباعة / PDF</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="print">' + ic('print') + ' طباعة / بي دي إف</button>' +
       '<button class="btn btn-ghost btn-sm" data-act="export" data-id="' + key + '">' + ic('down') + ' Excel</button>' +
     '</div>' +
     printHead(meta.title) +
@@ -123,7 +123,7 @@ function viewSettings(){
   const teachers = (S.data.teachers || []).map(t =>
     '<div class="row" data-act="edit-teacher" data-id="' + t.id + '">' +
       '<div class="av gold">' + esc(initials(t.name)) + '</div>' +
-      '<div class="t"><div class="n">' + esc(t.name) + '</div><div class="s">' + esc(t.phone || '') + ' · نصيبه ' + num(t.share_percent) + '%</div></div>' +
+      '<div class="t"><div class="n">' + esc(t.name) + '</div><div class="s">' + esc(t.phone || '') + ' · نصيبه ' + num(t.share_percent) + '٪</div></div>' +
       '<div class="e muted">' + ic('edit') + '</div></div>').join('');
 
   return shell('settings', '' +
