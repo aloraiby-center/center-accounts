@@ -520,7 +520,7 @@ function nextStudentCode(){
     return m ? parseInt(m[1], 10) : 0;
   });
   const next = (codes.length ? Math.max.apply(null, codes) : 0) + 1;
-  return 'ط-' + String(next).padStart(4, '0');
+  return 'ط' + String(next).padStart(4, '0');
 }
 
 function nextReceiptNo(){
@@ -529,5 +529,5 @@ function nextReceiptNo(){
     return m ? parseInt(m[1], 10) : 0;
   });
   const next = (nums.length ? Math.max.apply(null, nums) : 0) + 1;
-  return 'إ-' + String(next).padStart(4, '0');
+  return 'إ' + String(next).padStart(4, '0');
 }
