@@ -37,6 +37,8 @@ const S = {
 };
 
 /* ---------- utils ---------- */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+function ar(v){ return String(v == null ? '' : v).replace(/[0-9]/g, d => AR_DIGITS[+d]); }
 const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const AR_DAYS = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 
@@ -518,7 +520,7 @@ function nextStudentCode(){
     return m ? parseInt(m[1], 10) : 0;
   });
   const next = (codes.length ? Math.max.apply(null, codes) : 0) + 1;
-  return 'ST-' + String(next).padStart(4, '0');
+  return 'ط-' + String(next).padStart(4, '0');
 }
 
 function nextReceiptNo(){
@@ -527,5 +529,5 @@ function nextReceiptNo(){
     return m ? parseInt(m[1], 10) : 0;
   });
   const next = (nums.length ? Math.max.apply(null, nums) : 0) + 1;
-  return 'R-' + String(next).padStart(4, '0');
+  return 'إ-' + String(next).padStart(4, '0');
 }
