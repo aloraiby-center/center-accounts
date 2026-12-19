@@ -209,6 +209,42 @@ function viewStudent(id){
     '</div>';
   }).join('');
 
+  const att = attendanceStats(id);
+  const rmax = ratingMax();
+
+  const attSessions = (function(){
+    const all = [];
+    totals.rows.forEach(r => {
+      sessionsOf(r.enr.id).forEach(x => all.push({ x: x, sub: subjectName(r.enr.subject_id) }));
+    });
+    all.sort((a,b) => String(b.x.session_date).localeCompare(String(a.x.session_date)));
+    if(!all.length) return '';
+    return '<div class="tw"><table><thead><tr><th>التاريخ</th><th>المادة</th><th>الحضور</th><th>الواجب</th><th class="num">التقييم</th></tr></thead><tbody>' +
+      all.slice(0, 12).map(o => '<tr><td>' + esc(o.x.session_date) + '</td><td>' + esc(o.sub) + '</td>' +
+        '<td>' + ({present:'حاضر',absent:'غايب',late:'متأخر'}[o.x.status] || 'حاضر') + '</td>' +
+        '<td>' + ({done:'تم',partial:'جزء',none:'لأ',none_assigned:'—'}[o.x.homework] || '—') + '</td>' +
+        '<td class="num">' + (o.x.rating == null ? '—' : num(o.x.rating)) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  })();
+
+  const attCard = '<div class="card"><div class="card-h"><h3>الالتزام والحضور</h3><div class="grow"></div>' +
+      '<span class="pill ' + (att.commitment == null ? 'info' : (att.commitment >= 80 ? 'ok' : (att.commitment >= 60 ? 'warn' : 'bad'))) + '">' +
+      (att.commitment == null ? 'مفيش حصص' : att.commitment + '% التزام') + '</span></div>' +
+    '<div class="stats" style="margin-bottom:8px">' +
+      '<div class="stat"><div class="lbl">حصص</div><div class="val">' + att.total + '</div><div class="sub">' + att.present + ' حاضر · ' + att.absent + ' غايب</div></div>' +
+      '<div class="stat"><div class="lbl">متوسط التقييم</div><div class="val">' + (att.avgRating == null ? '—' : att.avgRating) + '</div><div class="sub">من ' + rmax + '</div></div>' +
+      '<div class="stat"><div class="lbl">واجب متأخر</div><div class="val">' + att.hwMissed + '</div><div class="sub">جزئي ' + att.hwPartial + '</div></div>' +
+      '<div class="stat"><div class="lbl">تأخير</div><div class="val">' + att.late + '</div><div class="sub">مرة</div></div>' +
+    '</div>' + (attSessions || '<div class="empty">لسه مفيش حصص مسجلة</div>') + '</div>';
+
+  const exams = examResultsOf(id);
+  const examsCard = '<div class="card"><div class="card-h"><h3>درجات الامتحانات</h3><div class="grow"></div>' +
+      '<button class="btn btn-sm btn-ghost" data-act="sync-exams">' + ic('down') + ' مزامنة</button>' +
+      '<button class="btn btn-sm btn-ghost" data-act="add-exam" data-id="' + id + '">' + ic('plus') + '</button></div>' +
+    (exams.length ? '<div class="tw"><table><thead><tr><th>الامتحان</th><th class="num">الدرجة</th><th>التاريخ</th><th>المصدر</th></tr></thead><tbody>' +
+      exams.map(x => '<tr><td>' + esc(x.exam_title || 'امتحان') + '</td><td class="num">' + (x.score == null ? '—' : num(x.score)) + ' / ' + (x.total == null ? '—' : num(x.total)) + '</td><td>' + esc((x.taken_at || '').slice(0,10)) + '</td><td>' + (x.source === 'platform' ? 'المنصة' : 'يدوي') + '</td></tr>').join('') +
+      '</tbody></table></div>' : '<div class="empty">مفيش درجات — اضغط مزامنة تجيب درجات المنصة</div>') + '</div>';
+
   const pays = (S.data.payments || []).filter(p => String(p.student_id) === String(id))
     .sort((a,b) => String(b.paid_on).localeCompare(String(a.paid_on)) || (b.id - a.id));
   const payRows = pays.slice(0, 30).map(p => {
@@ -243,6 +279,8 @@ function viewStudent(id){
       '<button class="btn btn-sm btn-ghost" data-act="add-enr" data-id="' + s.id + '">' + ic('plus') + ' مادة</button></div>' +
     (subRows || '<div class="card"><div class="empty">مفيش مواد — ضيف مادة للطالب</div></div>') +
 
+    attCard +
+    examsCard +
     '<div class="card-h" style="margin:14px 4px 8px"><h3>سجل المدفوعات</h3></div>' +
     '<div class="card">' + (payRows
       ? '<div class="tw"><table><thead><tr><th>التاريخ</th><th>المادة</th><th class="num">المبلغ</th><th>الطريقة</th><th>ملاحظة</th><th></th></tr></thead><tbody>' + payRows + '</tbody></table></div>'
@@ -250,7 +288,8 @@ function viewStudent(id){
 
     '<div class="btn-row" style="margin-top:6px">' +
       '<button class="btn btn-gold" data-act="pay-student" data-id="' + s.id + '">' + ic('wallet') + ' تسجيل دفعة</button>' +
-      '<button class="btn btn-ghost" data-act="student-report" data-id="' + s.id + '">' + ic('print') + ' تقرير الطالب</button>' +
+      '<button class="btn btn-navy" data-act="parent-report" data-id="' + s.id + '">' + ic('print') + ' تقرير ولي الأمر</button>' +
+      '<button class="btn btn-ghost" data-act="wa-share" data-id="' + s.id + '">' + ic('check') + ' إرسال واتساب</button>' +
       '<button class="btn btn-danger" data-act="del-student" data-id="' + s.id + '">' + ic('trash') + ' حذف</button>' +
     '</div>'
   );
